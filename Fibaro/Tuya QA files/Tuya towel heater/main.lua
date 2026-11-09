@@ -25,6 +25,25 @@ local pendingRefresh = false
 local lastForcedModeChangeTime = nil
 local lastWorkStateChangeTime = nil
 
+-- HomeKit switch: ON requests D3; OFF does not change the heater.
+class 'TowelDry3hChild'(QuickAppChild)
+function TowelDry3hChild:__init(device) QuickAppChild.__init(self, device) end
+function TowelDry3hChild:turnOn() self.parent:startDry3h() end
+function TowelDry3hChild:turnOff() self.parent:syncDry3hChild(true) end
+
+function QuickApp:startDry3h()
+    if not self.enabled or self.ip == "changeme" then return end
+    -- Tuya: DPS 1 is power, DPS 4 is the drying mode.
+    self:sendCommand({["1"] = true, ["4"] = "D3"})
+end
+
+function QuickApp:syncDry3hChild(force)
+    local child = self.childs and self.childs.dry3h
+    if not child then return end
+    local active = self._confirmedHeaterOn == true and self._confirmedDryMode == "D3"
+    if force or child.properties.value ~= active then child:updateProperty("value", active) end
+end
+
 function QuickApp:onInit()
     self:debug("onInit")
 
@@ -194,6 +213,7 @@ function QuickApp:createChildDevices()
     self:initChildDevices({
         ["com.fibaro.energyMeter"] = QuickAppChild,
         ["com.fibaro.powerMeter"] = QuickAppChild,
+        ["com.fibaro.binarySwitch"] = TowelDry3hChild,
     })
     
     -- total energy consumed (kWh)
@@ -203,6 +223,20 @@ function QuickApp:createChildDevices()
     -- current consumption (W)
     self.childs.currentPowerChild = self:initChildDevice("currentPowerChild", "Towel heater power consumption", "com.fibaro.powerMeter", QuickAppChild)
     self.childs.currentPowerChild:updateProperty("rateType", "consumption")
+    for _, child in pairs(self.childDevices) do
+        if child.type == "com.fibaro.binarySwitch" and child.name == "Prosoape trei ore" then
+            self.childs.dry3h = child
+            break
+        end
+    end
+    if not self.childs.dry3h then
+        self.childs.dry3h = self:createChildDevice({
+            name = "Prosoape trei ore", type = "com.fibaro.binarySwitch",
+            initialProperties = {value = false}
+        }, TowelDry3hChild)
+    end
+    self:syncDry3hChild()
+
 end
 
 function QuickApp:setChildVisibility(childName, visible)
@@ -255,7 +289,7 @@ function QuickApp:mode2hPressed()
 end
 
 function QuickApp:mode3hPressed()
-    self:setHeatingMode("D3")
+    self:startDry3h()
 end
 
 function QuickApp:mode4hPressed()
@@ -352,6 +386,9 @@ function QuickApp:waitForData()
                     if (tonumber(commandByte) == tuyAPI.tuyaCommandType.DP_QUERY or tonumber(commandByte) == tuyAPI.tuyaCommandType.STATUS) then
                         if type(payload) == "table" and type(payload.dps) == "table" then
                             local resp = payload.dps
+                            if type(resp["1"]) == "boolean" then self._confirmedHeaterOn = resp["1"] end
+                            if type(resp["4"]) == "string" then self._confirmedDryMode = resp["4"] end
+                            self:syncDry3hChild()
                             local dpTimestamp = payload.t
                             if resp and resp['1'] ~= nil and resp['1'] == false then 
                                 currentThermostatMode = "Off"
