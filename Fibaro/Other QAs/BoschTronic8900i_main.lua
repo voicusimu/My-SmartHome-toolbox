@@ -1,4 +1,5 @@
--- Final 2026-10-28: paced API queue, GET coalescing, 429 cooldown, tiered polling,explicit child classes and deduplicated local child/UI updates.
+-- Final 2026-10-28: explicit child classes and deduplicated local child/UI updates.
+-- 2026-10-28: paced API queue, GET coalescing, 429 cooldown, tiered polling.
 -- Thermostat heat should handle actions: setThermostatMode, setHeatingThermostatSetpoint
 -- Proeprties that should be updated:
 -- * supportedThermostatModes - array of modes supported by the thermostat eg. {"Off", "Heat"}
@@ -216,12 +217,50 @@ end
 -- CHILD DEVICES
 ----------------------------------------
 
+-- HomeKit switches reflect the confirmed manual setpoint.
+class 'BoschFavoriteChild'(QuickAppChild)
+function BoschFavoriteChild:__init(device) QuickAppChild.__init(self, device) end
+function BoschFavoriteChild:turnOn()
+  local t = self.parent.favoriteById and self.parent.favoriteById[self.id]
+  if t then self.parent:setManualSetpoint(t) end
+end
+function BoschFavoriteChild:turnOff() self.parent:syncFavoriteChildren(true) end
+
+function QuickApp:initFavoriteChildren()
+  self.favoriteById = {}
+  self.favoriteChildren = {}
+  for _, temp in ipairs({40, 45, 60}) do
+    local name = "Boiler " .. temp .. " de grade"
+    local found
+    for _, child in pairs(self.childDevices) do
+      if child.type == "com.fibaro.binarySwitch" and child.name == name then found = child; break end
+    end
+    if not found then
+      found = self:createChildDevice({
+        name = name, type = "com.fibaro.binarySwitch",
+        initialProperties = {value = false}
+      }, BoschFavoriteChild)
+    end
+    self.favoriteById[found.id] = temp
+    self.favoriteChildren[temp] = found
+  end
+  self:syncFavoriteChildren()
+end
+
+function QuickApp:syncFavoriteChildren(force)
+  for temp, child in pairs(self.favoriteChildren or {}) do
+    local active = self._confirmedOperationMode == "manual" and self._confirmedManualSetpoint == temp
+    if force or child.properties.value ~= active then child:updateProperty("value", active) end
+  end
+end
+
 function QuickApp:initChildren()
   self:initChildDevices({
     ["com.fibaro.temperatureSensor"] = QuickAppChild,
     ["com.fibaro.multilevelSensor"] = QuickAppChild,
     ["com.fibaro.powerMeter"] = QuickAppChild,
     ["com.fibaro.energyMeter"] = QuickAppChild,
+    ["com.fibaro.binarySwitch"] = BoschFavoriteChild,
   })
   self.childrenMap = self.childrenMap or {}
 
@@ -270,6 +309,7 @@ function QuickApp:initChildren()
   self:setChildUnit("waterTotal", "l")
   self:setChildUnit("powerPct", "%")
   self:setChildUnit("opHours", "h")
+  self:initFavoriteChildren()
 end
 
 -- Update child objects directly, and only when the property changes.
@@ -499,6 +539,13 @@ function QuickApp:_drainApiQueue()
         item.retries = item.retries + 1
         table.insert(self._apiQueue, 1, item)
       end
+    elseif tonumber(status) == 504 and item.method == "GET" and not item.retried504 then
+      -- A single delayed retry for a timed-out read; never replay writes.
+      item.retried504 = true
+      retry = true
+      self._apiNotBefore = os.time() + 5
+      table.insert(self._apiQueue, 1, item)
+      self:warning("Bosch API 504: retrying GET once after 5s: " .. item.path)
     else
       self._apiNotBefore = os.time() + 1
       if tonumber(status) and tonumber(status) >= 200 and tonumber(status) < 300 then
@@ -758,6 +805,8 @@ function QuickApp:refreshStatus()
       if tonumber(st) and tonumber(st) >= 400 then self:errCtx("operationMode failed", st, raw) end
       return
     end
+    self._confirmedOperationMode = d.value
+    self:syncFavoriteChildren()
     self:setLabel(UI.lblMode, "Mode: " .. safeStr(d.value))
     self:ess("mode", safeStr(d.value))
   end)
@@ -770,6 +819,8 @@ function QuickApp:refreshStatus()
     end
 
     local v = tonumber(d.value)
+    self._confirmedManualSetpoint = v
+    self:syncFavoriteChildren()
     self.minSetpoint = tonumber(d.minValue or self.minSetpoint) or self.minSetpoint
     self.maxSetpoint = tonumber(d.maxValue or self.maxSetpoint) or self.maxSetpoint
 
