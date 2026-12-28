@@ -1,4 +1,4 @@
--- Hillhouse Daikin Madoka local v1.0, HC3 QuickApp thermostat.
+-- Hillhouse Daikin Madoka local v1.1, HC3 QuickApp thermostat.
 -- Install in the existing QA, preserving the parent and child's IDs.
 -- Variables: madokaToken (required), madokaUrl (optional), pollSeconds (optional), debug (optional).
 local json = json or require("json")
@@ -33,6 +33,7 @@ local DISPLAY = {HEAT="Heat", COOL="Cool", AUTO="Auto", FAN="Fan Only", DRY="Dry
 local FAN_LABEL = {LOW="Low", MID="Medium", HIGH="High", AUTO="Auto"}
 local FAN_PCT = {LOW=33, MID=66, HIGH=99}
 local API_MODE = {Off="OFF", Heat="HEAT", Cool="COOL", Auto="AUTO"}
+local OFFLINE_GRACE_SECONDS = 45
 
 function QuickApp:variable(name, default)
     local ok, value = pcall(function() return self:getVariable(name) end)
@@ -58,17 +59,43 @@ function QuickApp:markUnavailable(reason)
     self:setFanLabel("Fan: unavailable")
     self:setModeLog("BLE unavailable; last values are stale")
     -- Never publish 0°C or Off to fabricate an unavailable reading.
-    pcall(function() self:updateProperty("dead", true) end)
-    for _, c in pairs(self.childDevices or {}) do
-        pcall(function() c:updateProperty("dead", true) end)
+    if self.deadPublished ~= true then
+        pcall(function() self:updateProperty("dead", true) end)
+        for _, c in pairs(self.childDevices or {}) do
+            pcall(function() c:updateProperty("dead", true) end)
+        end
+        self.deadPublished = true
+    end
+end
+
+function QuickApp:handleReadFailure(reason, immediate)
+    self.online = false
+    self.pending = {} -- do not replay writes after an uncertain response
+    local now = os.time()
+    if not self.firstFailureAt then
+        self.firstFailureAt = now
+        self:warning("Local status temporarily unavailable: " .. tostring(reason))
+    end
+    local elapsed = math.max(0, now - self.firstFailureAt)
+    if immediate or not self.lastStatus or self.deadPublished == true or elapsed >= OFFLINE_GRACE_SECONDS then
+        self:markUnavailable(reason)
+    else
+        -- Preserve the last confirmed values and HomeKit connectivity during a brief outage.
+        -- Controls are disabled while the actual HVAC state is unknown.
+        self:setStatus("Reconnecting | " .. tostring(reason) .. " | " .. elapsed .. "s")
+        self:setModeLog("Reconnecting; last values may be stale")
     end
 end
 
 function QuickApp:markAvailable()
     self.online = true
-    pcall(function() self:updateProperty("dead", false) end)
-    for _, c in pairs(self.childDevices or {}) do
-        pcall(function() c:updateProperty("dead", false) end)
+    self.firstFailureAt = nil
+    if self.deadPublished ~= false then
+        pcall(function() self:updateProperty("dead", false) end)
+        for _, c in pairs(self.childDevices or {}) do
+            pcall(function() c:updateProperty("dead", false) end)
+        end
+        self.deadPublished = false
     end
 end
 
@@ -190,8 +217,6 @@ function QuickApp:applyStatus(data)
     local cool = tonumber(s.set_point and s.set_point.cooling_set_point)
     local temp = tonumber(s.temperatures and s.temperatures.indoor)
     local spValid = sp and cool and sp == cool and sp >= 16 and sp <= 32
-    self.lastStatus = s
-    self:markAvailable()
     self:updateProperty("thermostatMode", power and FB_MODE[mode] or "Off")
     if temp then
         self:updateProperty("temperature", temp)
@@ -224,18 +249,32 @@ function QuickApp:applyStatus(data)
     self:setStatus(string.format("Local | %s | Room %s | %.0fs",
         disp, temp and (tostring(temp) .. "°C") or "-", age) .. (spValid and "" or " | Setpoint unavailable"))
     self:setModeLog(power and (mode == "DRY" or mode == "FAN") and disp .. " active" or "")
+    self.lastStatus = s
+    self:markAvailable()
     return true
 end
 
 function QuickApp:readLocked(done)
     self:request("GET", "/status", nil, function(code, data)
         local ok = false
-        if code == 200 and type(data) == "table" then
+        local reason = "HTTP/status " .. tostring(code)
+        if code == 503 then
+            reason = "Madoka"
+            if type(data) == "table" and type(data.error) == "string" then
+                reason = reason .. ": " .. data.error
+            end
+        elseif code == 200 and type(data) == "table" then
             local success, applied = pcall(function() return self:applyStatus(data) end)
             ok = success and applied
+            if not success then
+                self:warning("Status application failed: " .. tostring(applied))
+                reason = "QA status update"
+            elseif not applied then
+                reason = "Invalid device status"
+            end
         end
         if not ok then
-            self:markUnavailable(code == 503 and "Madoka" or "HTTP/status " .. tostring(code))
+            self:handleReadFailure(reason, code == 401 or code == 403 or code == 404)
         end
         self.busy = false
         if done then done(ok) end
