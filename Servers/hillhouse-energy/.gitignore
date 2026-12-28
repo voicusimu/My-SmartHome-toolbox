@@ -1,0 +1,23 @@
+# Runtime installations are private, never stage them in this source tree.
+.env
+.env.*
+secrets/
+settings.json
+collector.json
+collector-setup.txt
+.collector-venv/
+.history-import.lock
+.hillhouse5-*
+grafana/
+history-exports/
+private-export*/
+deye-backup/
+**/__pycache__/
+*.pyc
+*.tar
+*.tar.gz
+*.fqa
+*.pcap*
+*.key
+*.pem
+*.log

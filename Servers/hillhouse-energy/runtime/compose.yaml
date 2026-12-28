@@ -1,0 +1,103 @@
+name: hillhouse-energy
+services:
+  influxdb:
+    image: ${INFLUX_IMAGE}
+    container_name: hillhouse-influxdb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${INFLUX_PORT}:8086"
+      - "${PI_IP}:${INFLUX_PORT}:8086"
+    environment:
+      TZ: ${TZ}
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME_FILE: /run/secrets/influx_username
+      DOCKER_INFLUXDB_INIT_PASSWORD_FILE: /run/secrets/influx_password
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN_FILE: /run/secrets/influx_token
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: energy
+      DOCKER_INFLUXDB_INIT_RETENTION: 2160h
+    secrets:
+      - influx_username
+      - influx_password
+      - influx_token
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    networks: [monitoring]
+    healthcheck:
+      test: ["CMD", "influx", "ping", "--host", "http://localhost:8086"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    logging: &logging
+      driver: local
+      options: {max-size: "10m", max-file: "3"}
+
+  grafana:
+    image: ${GRAFANA_IMAGE}
+    container_name: hillhouse-grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT}:3000"
+      - "${PI_IP}:${GRAFANA_PORT}:3000"
+    environment:
+      TZ: ${TZ}
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    secrets: [grafana_password]
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks: [monitoring]
+    depends_on:
+      influxdb: {condition: service_healthy}
+    logging: *logging
+  web:
+    image: ${WEB_IMAGE}
+    container_name: hillhouse-energy-web
+    working_dir: /app
+    command: ["python","-Bu","server.py"]
+    user: "${APP_UID}:${APP_GID}"
+    environment:
+      TZ: ${TZ}
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports:
+      - "127.0.0.1:${WEB_PORT}:8787"
+      - "${PI_IP}:${WEB_PORT}:8787"
+    networks: [monitoring]
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    mem_limit: 256m
+    pids_limit: 64
+    volumes:
+      - ./energy-web/server.py:/app/server.py:ro
+      - ./energy-web/index.html:/app/index.html:ro
+      - ./runtime_config.py:/app/runtime_config.py:ro
+      - ./settings.json:/app/settings.json:ro
+      - ./secrets/hh5_web:/run/token:ro
+      - ./secrets/web_password:/run/password:ro
+    depends_on:
+      influxdb: {condition: service_healthy}
+    logging: *logging
+
+networks:
+  monitoring:
+    name: hillhouse-monitoring
+    driver: bridge
+volumes:
+  influxdb_data: {name: hillhouse-influxdb-data}
+  influxdb_config: {name: hillhouse-influxdb-config}
+  grafana_data: {name: hillhouse-grafana-data}
+secrets:
+  influx_username: {file: ./secrets/influx_username}
+  influx_password: {file: ./secrets/influx_password}
+  influx_token: {file: ./secrets/influx_token}
+  grafana_password: {file: ./secrets/grafana_password}

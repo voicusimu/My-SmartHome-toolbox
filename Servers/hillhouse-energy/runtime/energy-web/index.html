@@ -1,0 +1,301 @@
+<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>%%SITE_TITLE%% · Energy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#142942;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1300px;margin:auto;padding:28px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}h1,h2{margin:0}h1{font-size:23px;letter-spacing:-.7px}h2{font-size:17px}small,footer{color:#60738b;font-size:12px}section{display:grid;grid-template-columns:37% 1fr;gap:16px}article{background:white;border-radius:20px;padding:22px;border:1px solid #dfe7ef;min-width:0}nav{background:#edf1f6;padding:4px;border-radius:11px}button,input{appearance:none;cursor:pointer;background:transparent;color:inherit;font:inherit;border:0;padding:9px;border-radius:8px}button:hover{background:#e2ecfe}nav button{flex:1;color:#586980;font-weight:600}nav .on{background:white;color:#175ed7;box-shadow:0 2px 6px #17315115}.date{padding:6px 0;border-bottom:1px solid #edf1f6;margin-bottom:16px}.date button{font-size:21px;padding:4px 14px}input{text-align:center;width:155px;font-weight:600}svg{display:block;width:100%;margin:auto}#flow{max-width:405px}#chart{touch-action:pan-y;height:275px;cursor:crosshair}#keys,#energy{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#keys button{text-align:left;padding:4px;font-size:12px}b{display:block;margin:4px 0;font-size:15px}i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.muted{opacity:.35}#energy{grid-template-columns:repeat(6,1fr)}#energy div{padding:12px;background:#f6f8fb;border-radius:10px}#energy b{font-size:20px}.bottom{grid-column:1/-1}.ratio{display:grid;grid-template-columns:1fr 1fr;gap:25px}.strip{display:flex;gap:2px;height:12px;border-radius:5px;overflow:hidden;margin:10px 0}.pill{font-size:11px;color:#186654;background:#ddf6ec;padding:6px 10px;border-radius:20px}footer{margin:16px 0}#shell.phone{max-width:430px}.phone section{display:block}.phone article{margin-bottom:12px}.phone #energy{grid-template-columns:repeat(2,1fr)}.phone .ratio{display:block}.phone #keys{grid-template-columns:1fr 1fr}.phone #chart{height:215px}.phone{padding:10px}.phone article{padding:16px}.phone h1{font-size:18px}
+@media(max-width:820px){main{padding:10px}section{display:block}article{padding:15px;margin-bottom:12px}#energy,#keys{grid-template-columns:1fr 1fr}.ratio{display:block}#chart{height:215px}#phone{display:none}h1{font-size:19px}}
+#today{color:#1961cf;background:#fff}button:disabled{opacity:.35}#state.bad{background:#ffeadf;color:#a33d12}
+#chart{overflow:visible}.wire{stroke-dasharray:3 13;stroke-width:3;animation:travel var(--speed) linear infinite}
+@keyframes travel{to{stroke-dashoffset:-32}}@media(prefers-reduced-motion:reduce){.wire{animation:none}}
+#info{margin-top:8px;display:block}#keys button{min-width:0}#keys b{white-space:nowrap}body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:820px){#flow{max-height:335px}.ratio>div{margin-top:16px}input{font-size:16px}#energy b{font-size:17px}} #energy b small{font-size:.68em;font-weight:500;white-space:nowrap}#plot{overflow-x:auto;overscroll-behavior-x:contain}#tools{display:none}#panel.big{position:fixed;inset:0;z-index:99;overflow:auto;margin:0;border-radius:0;padding: max(10px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}#panel.big #tools{display:flex;align-items:center;gap:6px}#panel.big #chart{height:max(240px,55vh);touch-action:none}#panel.big nav,#panel.big .date{display:none}#tools button,#expand{color:#1765bf;background:#eef5ff;padding:9px 13px;border-radius:10px}#panel.big #keys{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}#panel.big #keys button{padding:4px;font-size:12px}#panel.big #keys b{font-size:13px}body:has(#panel.big){overflow:hidden}#exit{margin-top:14px}#exit button{color:#526b85}@media(max-height:500px){#panel.big #chart{height:60vh}#panel.big #keys{grid-template-columns:repeat(6,1fr);margin:2px}#panel.big h2{display:none}#panel.big>#tools{float:left;margin-right:8px}}#panel nav{display:flex}#panel nav button{padding:10px 4px}#panel nav button:last-child{flex:1.75}#yearpick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#yearpick button{border:1px solid #dfe8f3;padding:7px 9px}#yearpick [aria-pressed=true]{background:#eaf3ff;color:#14375b;font-weight:650}#yearpick [aria-pressed=false]{opacity:.55}#hhCompare svg{height:185px;touch-action:pan-y;cursor:crosshair;margin:6px 0 14px}#hhCompare text{fill:#637891;font-size:10px}#hhCompare table{width:100%;font-size:13px;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right}#hhCompare td,#hhCompare th{padding:8px 1px;border-bottom:1px solid #edf2f7}#hhCompare th:first-child{text-align:left}#note{display:block;margin:10px 0}#autonomy:not(:empty){margin:18px 0;padding:16px;background:#eff8f6;border-radius:12px;color:#116855}.track{background:#d6eae6;height:8px;border-radius:6px;margin:10px 0;overflow:hidden}.track div{height:100%;background:#12a47c;border-radius:6px}#panel.comparing>:not(nav):not(#hhCompare){display:none!important}.comparing #hhCompare{display:block}#hhCompare,.comparing~.bottom{display:none}#panel.comparing{grid-column:1/-1}section:has(.comparing)>article:first-child{display:none}#hhCompare .plots{display:grid;grid-template-columns:1fr 1fr;gap:22px}.plots>div{min-width:0}#hhCompare .row{justify-content:center}#hhCompare .row strong{min-width:50px;text-align:center}#keys b{white-space:normal}@media(max-width:820px){#hhCompare .plots{display:block}#panel nav button{font-size:12px;padding:10px 2px}#hhCompare table{font-size:11px}#hhCompare svg{height:155px}#autonomy{font-size:13px}}</style>
+<style>
+#ratios{margin:18px 0 14px;gap:26px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ratios .hhPanel{min-width:0;margin:0}
+#ratios .hhTitle{display:flex;justify-content:space-between;font-size:15px;font-weight:700;align-items:baseline;color:#52647a}
+#ratios .hhTitle strong{color:#142942;font-size:16px}
+#ratios .hhBar{display:flex;gap:3px;height:14px;margin:12px 0 9px;border-radius:4px;overflow:hidden}
+#ratios .hhBar span{border-radius:3px}
+#ratios .hhBar:empty{background:#edf1f6}
+#ratios .hhLegend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:left}
+#ratios .hhLegend strong{display:block;font-size:14px;font-weight:750;line-height:1.32}
+#ratios .hhName{display:flex;align-items:center;color:#506077;font-size:13px;font-weight:650;margin-bottom:5px}
+#ratios .hhName i{flex:none;width:8px;height:8px;margin-right:5px}
+#ratios .hhZero{color:#6b798b}
+@media(max-width:980px){#ratios{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}}
+@media(max-width:480px){#ratios .hhName{font-size:clamp(10px,3vw,13px)}#ratios .hhLegend strong{font-size:clamp(11px,3.35vw,14px)}#ratios .hhName i{width:7px;height:7px;margin-right:4px}}
+</style>
+
+<main id="shell"><header><div><h1>%%SITE_TITLE%%</h1><small>%%SITE_SUBTITLE%%</small></div><button id="today">Azi</button><span class="pill" id="state">Conectare…</span></header>
+<section><article><div class="row"><h2>Flux de energie</h2><small><span id="clock">—</span></small></div>
+<svg id="flow" viewBox="0 0 360 386" fill="none" stroke="#223b56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#657c95" stroke="none"/></marker></defs>
+<g stroke="#b8c7d7"><path id="pv" d="M90 62H105Q118 62 118 75V170Q118 182 130 182H145" stroke-dasharray="4 5"/>
+<path id="g" d="M270 62H245V170Q245 182 233 182H215" marker-end="url(#arr)"/><path id="b" d="M90 288H105Q118 288 118 275V206Q118 194 130 194H145" marker-end="url(#arr)"/><path id="h" d="M180 224V256" marker-end="url(#arr)"/><path id="acm" d="M247 62H255V278Q255 288 265 288H271" stroke-dasharray="4 5"/></g>
+
+<g fill="#f3f7fb" stroke="#dae5ee"><rect x="26" y="30" width="64" height="64" rx="16"/><rect x="270" y="30" width="64" height="64" rx="16"/><rect x="26" y="256" width="64" height="64" rx="16"/><rect x="148" y="256" width="64" height="64" rx="16"/><rect x="270" y="256" width="64" height="64" rx="16"/><rect x="146" y="154" width="68" height="68" rx="17" stroke="#3678ec" fill="#ebf3ff"/></g>
+<path d="M40 77L46 55H70L76 77ZM58 55V77M43 66H73M51 50Q58 39 65 50M289 80L302 42L315 80M292 74L310 59M312 74L294 59M285 59H319M290 51H314M165 168H195V208H165ZM165 194H195M175 181H185M39 285H75V302H39ZM78 290V297M164 274H196V296H164ZM180 296V302M171 302H189M284 287L302 271L320 287M289 284V303H315V284M299 303V292H305V303"/>
+<rect id="level" fill="#397cea" stroke="none" x="42" y="288" width="0" height="11"/>
+<g stroke="none" fill="#142942" text-anchor="middle" font-size="15" font-weight="600"><text x="58" y="116" id="v0">—</text><text x="302" y="116" id="v1">—</text><text x="58" y="343" id="v2">—</text><text x="58" y="278" fill="#296bda" id="v3">—</text><text x="180" y="343" id="v4">—</text><text x="302" y="343" id="v5">—</text><g font-size="12" font-weight="400" fill="#556e86"><text x="58" y="133">Producție</text><text x="302" y="133" id="v6">—</text><text x="58" y="361" id="v7">—</text><text x="180" y="361">LOAD</text><text x="302" y="361">%%EXTRA_LOAD_LABEL%%</text></g></g></svg>
+<div class="row"><small>%%BATTERY_LABEL%%</small><small><span id="sumload">—</span></small></div></article>
+<article id="panel"><div id="tools"><button id="minus">−</button><button id="scale">1×</button><button id="plus">+</button><small id="period"></small></div><nav id="tabs"><button class="on">Zi</button><button>Lună</button><button>An</button><button>Total</button><button>Comparații</button></nav>
+<div id="hhCompare"><div id="yearpick"></div><div class="plots"><div><h2>Producție lunară</h2><svg id="curve0"></svg></div><div><h2>Consum lunar</h2><svg id="curve1"></svg></div></div><div class="row"><button id="backMonth" aria-label="Luna anterioară">←</button><strong id="monthname"></strong><button id="nextMonth" aria-label="Luna următoare">→</button></div><table><thead><tr><th>An</th><th>Producție</th><th>Consum</th><th>Indep. est.</th></tr></thead><tbody id="compareRows"></tbody></table><small id="note"></small></div>
+<div class="row date"><button id="prev" aria-label="Înapoi">←</button><input id="date" type="date" ><button id="next" aria-label="Înainte">→</button></div>
+<div class="row"><h2 id="title">Profil de putere</h2><small id="cursor"></small><button id="expand">⤢ Mărește</button></div><div id="keys"></div><div id="plot"><svg id="chart"></svg></div><small>Atinge graficul pentru valori. ≈ indică o estimare între măsurători. În modul mărit, folosește două degete pentru zoom sau glisează pentru deplasare.</small></article>
+<article class="bottom"><div class="row"><h2>Energie</h2><small id="caption"></small></div><div id="energy"></div><div id="autonomy"></div><div class="ratio" id="ratios"></div><small id="info"></small></article></section>
+<footer>%%SITE_TITLE%% Energy · %%TIMEZONE%% · Consum non-LOAD estimat din CT − GRID intern. Datele istorice apar dacă au fost importate.<form id="exit" action="/hh/logout" method="post"><button>Deconectare</button></form></footer></main>
+<script>
+const $=s=>document.getElementById(s),fmt=n=>n.toFixed(2).replace('.',','),pad=n=>('0'+n).slice(-2),C=['#1eb879','#eea517','#8668ed','#f78577','#3577de','#4bbaf4'],N=['Producție','Consum','Import','Export','Încărcare','Descărcare'],chart=$('chart'),input=$('date')
+const tz=%%TIMEZONE_JS%%,cutover=%%CUTOVER_JS%%,firstYear=%%START_YEAR%%,minDate=String(firstYear)+'-01-01',local=(date=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:tz}).format(date)
+let mode=0,d=local(),off=new Set(),rows=[],labels=[],idx=0,names,colors,request=0,pinned=false,following=true
+const power=n=>Math.abs(n)<1000?Math.round(Math.abs(n))+' W':fmt(Math.abs(n)/1000)+' kW'
+const wires=['pv','g','b','h','acm'].map((id,i)=>{
+ let el=$(id),wire=el.cloneNode(false);wire.removeAttribute('id');wire.removeAttribute('marker-end');wire.setAttribute('class','wire');wire.setAttribute('stroke',[C[0],C[2],C[5],C[1],C[3]][i]);el.after(wire);return [el,wire]})
+async function get(path){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),50000)
+ let r
+ try{r=await fetch('/hh'+path,{signal:ctl.signal,cache:'no-store'})}finally{clearTimeout(timer)}
+ if(r.status===401){location.replace('/hh/');throw Error(401)}
+ if(!r.ok)throw Error(r.status)
+ return r.json()
+}
+function flow(t,v){
+ const ok=!!v&&Math.abs(Date.now()/1000-t)<35
+ $('state').textContent=ok?'● Live':'Fără date live'
+ $('state').classList.toggle('bad',!ok)
+ $('clock').textContent=t?new Date(t*1000).toLocaleTimeString('ro-RO',{timeZone:tz}):'—'
+ const [pv,house,g,b,soc,load,acm]=ok?v:Array(7).fill(0)
+ const values=[power(pv),power(g),power(b),Math.round(soc)+'%',power(load),power(acm),g>0?'Import':g<0?'Export':'Rețea',b>0?'Descărcare':b<0?'Încărcare':'Baterie']
+ values.forEach((value,i)=>$('v'+i).textContent=ok?value:'—')
+ $('level').setAttribute('width',30*soc/100)
+ $('sumload').textContent=ok?'Casă ≈ '+power(house):'Verifică HC3 / InfluxDB'
+ wires.forEach(([el,w],i)=>{
+  let n=[pv,g,b,load,acm][i]
+  el.removeAttribute('marker-end');el.removeAttribute('marker-start')
+  if(n)el.setAttribute(n>0?'marker-end':'marker-start','url(#arr)')
+  w.style.display=n?'':'none';w.style.animationDirection=n<0?'reverse':'normal'
+  w.style.setProperty('--speed',Math.max(.5,2.4/(1+Math.abs(n)/2200))+'s')
+ })
+}
+let ticket=0;async function poll(){let id=++ticket;if(!document.hidden){try{flow(...await get('/live'))}catch{flow(0,null)}}if(id===ticket)liveTimer=setTimeout(poll,3000)}
+
+const months=['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Noi','Dec']
+const palette=['#1763cd','#d47500','#008d72','#9054c8','#cc4860','#467c98','#904b28']
+const unit=(v,rich=false)=>{
+ if(!Number.isFinite(v))return '—'
+ let m=Math.abs(v)>=1000,u=m?'MWh':'kWh'
+ return fmt(m?v/1000:v)+' '+(rich?'<small>'+u+'</small>':u)
+}
+function independence(v){
+ if(!v||!(v[1]>0)||!Number.isFinite(v[2])||v[2]<0||v[2]>v[1])return null
+ return 100*(1-v[2]/v[1])
+}
+function percent(v){let x=independence(v);return x==null?'—':fmt(x)+'%'}
+function gauge(v){
+ let x=independence(v)
+ $('autonomy').innerHTML=!v?'':'<div class="row"><strong>Independență energetică · estimare</strong><strong>'+percent(v)+'</strong></div><div class="track"><div style="width:'+(x??0)+'%"></div></div><small>'+(x==null?'Calcul indisponibil când consumul este zero sau importul depășește consumul.':'100 × (1 − import / consum). Încărcarea din rețea poate reduce estimarea.')+'</small>'
+}
+let years=[],selected=new Set(),series={},month=Number(local().slice(5,7))-1,comparing=false,epoch=0
+function partial(y,i){
+ const k=y+'-'+pad(i+1)
+ return [cutover.slice(0,7),local().slice(0,7)].includes(k)
+}
+function color(y){return palette[years.indexOf(y)%palette.length]}
+function chosen(){return years.filter(y=>selected.has(y))}
+function compareValues(){
+ $('monthname').textContent=months[month]
+ $('compareRows').innerHTML=chosen().map(y=>{
+ let r=series[y]?.[month]
+ return '<tr><th><i style="background:'+color(y)+'"></i>'+y+(r&&partial(y,month)?'*':'')+'</th><td>'+unit(r?.[0])+'</td><td>'+unit(r?.[1])+'</td><td>'+percent(r)+'</td></tr>'
+ }).join('')
+ for(let line of document.querySelectorAll('.guide'))line.setAttribute('transform','translate('+(42+month*line.dataset.step)+',0)')
+}
+function paint(){
+ if(!comparing)return
+ $('yearpick').innerHTML=years.map(y=>'<button aria-pressed="'+selected.has(y)+'" data-year="'+y+'"><i style="background:'+color(y)+'"></i>'+y+'</button>').join('')
+ for(let j=0;j<2;j++){
+ let svg=$('curve'+j),w=Math.max(260,svg.clientWidth),h=svg.clientHeight||180,step=(w-56)/11,x=i=>42+i*step
+ let peak=Math.max(1,...chosen().flatMap(y=>(series[y]||[]).map(r=>r?.[j]??0)))
+ let factor=peak>=1000?1000:1,top=Math.ceil(peak/factor*2)/2*factor,Y=v=>h-25-v/top*(h-45)
+ let s='<text x="3" y="10">'+(factor===1000?'MWh':'kWh')+'</text>'
+ for(let k=0;k<=4;k++){
+ let v=k*top/4,t=Y(v)
+ s+='<path stroke="#e1eaf2" d="M40 '+t+'H'+(w-12)+'"/><text x="36" y="'+(t+3)+'" text-anchor="end">'+String(+(v/factor).toFixed(2)).replace('.',',')+'</text>'
+ }
+ months.forEach((m,i)=>{s+='<text x="'+x(i)+'" y="'+(h-5)+'" text-anchor="middle">'+(step<24?i+1:m)+'</text>'})
+ s+='<path class="guide" data-step="'+step+'" stroke="#8fa3b8" stroke-dasharray="3 3" d="M0 13V'+(h-23)+'"/>'
+ for(let y of chosen()){
+ let path='',dots='',prev=false,c=color(y)
+ ;(series[y]||[]).forEach((r,i)=>{
+ if(r?.[j]==null){prev=false;return}
+ let t=Y(r[j]);path+=(prev?'L':'M')+x(i)+' '+t;prev=true
+ dots+='<circle cx="'+x(i)+'" cy="'+t+'" r="3" fill="'+(partial(y,i)?'white':c)+'" stroke="'+c+'" stroke-width="1.7"/>'
+ })
+ s+='<path d="'+path+'" stroke="'+c+'" stroke-width="2.2" fill="none" stroke-linejoin="round"/>'+dots
+ }
+ svg.innerHTML=s
+ svg.onpointerdown=svg.onpointermove=e=>{month=Math.min(11,Math.max(0,Math.round((e.clientX-svg.getBoundingClientRect().left-42)/step)));compareValues()}
+ }
+ compareValues()
+}
+async function loadCompare(){
+ const id=++epoch
+ $('note').textContent='Se actualizează…'
+ try{
+ const all=await get('/history?m=3&d='+local())
+ if(id!==epoch)return
+ years=all.labels.map(Number).filter(y=>Number.isInteger(y)&&y>=firstYear&&y<=2100).sort((a,b)=>a-b)
+ if(!selected.size)selected=new Set(years.slice(-3))
+ const pending={}
+ for(let y of chosen()){
+ let a=await get('/history?m=2&d='+y+'-01-01')
+ if(id!==epoch)return
+ pending[y]=a.rows
+ }
+ Object.assign(series,pending)
+ $('note').textContent='○ / * Perioadă posibil parțială. — Date indisponibile. Valorile sunt cumulate pentru zilele disponibile.'
+ paint()
+ }catch(e){if(id===epoch)$('note').textContent='Actualizare eșuată. Apasă din nou Comparații.'}
+}
+$('yearpick').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ const y=+b.dataset.year
+ if(selected.has(y)){if(selected.size===1)return;selected.delete(y)}else selected.add(y)
+ paint();loadCompare()
+}
+$('backMonth').onclick=()=>{month=(month+11)%12;compareValues()}
+$('nextMonth').onclick=()=>{month=(month+1)%12;compareValues()}
+
+function summary(a){
+ gauge(a.totals)
+ const total=a.totals
+ $('caption').textContent=(mode===3?'Arhivă':input.value)
+ $('energy').innerHTML=N.map((n,i)=>'<div><i style="background:'+C[i]+'"></i>'+n+'<b>'+(total?unit(total[i],true):'—')+'</b></div>').join('')
+ $('ratios').innerHTML=!total?'':[[0,5,2],[1,4,3]].map((group,j)=>{
+ let sum=group.reduce((s,i)=>s+total[i],0)
+
+ const valid=i=>Number.isFinite(total[i])&&total[i]>=0
+ const amount=group.every(valid)?sum:NaN
+ const bar=amount>0?group.filter(i=>total[i]>0).map(i=>
+   '<span style="background:'+C[i]+';flex:'+total[i]+' 1 0%"></span>').join(''):''
+ const legend=group.map(i=>{
+   const pct=amount>0?Math.round(total[i]*100/amount)+'%':'—'
+   return '<div class="'+(total[i]===0?'hhZero':'')+'"><div class="hhName"><i style="background:'+C[i]+'"></i>'+N[i]+'</div><strong>'+pct+'</strong><strong>'+(valid(i)?unit(total[i]):'—')+'</strong></div>'
+ }).join('')
+ return '<div class="hhPanel"><div class="hhTitle">'+(j?'Destinații':'Surse')+'<strong>'+unit(amount)+'</strong></div><div class="hhBar" aria-hidden="true">'+bar+'</div><div class="hhLegend">'+legend+'</div></div>'
+ }).join('')
+ $('info').textContent=(a.source||(total?'Acoperire locală: '+fmt(total[6]/3600)+' h · '+(mode?'Agregare calendaristică':'Grafic: '+a.step):'Fără date'))+(est.size?' · Interpolare vizuală până la 30 min':'')
+}
+async function render(reset=true){
+ const seq=++request
+ input.type=['date','month','number','text'][mode];input.disabled=mode===3
+ input.value=mode===3?'Arhivă':d.slice(0,[10,7,4][mode])
+ $('next').disabled=mode===3||d.slice(0,[10,7,4][mode])>=local().slice(0,[10,7,4][mode])
+ $('prev').disabled=mode===3||d===minDate
+ $('title').textContent=mode?'Profil energetic':'Profil de putere'
+ names=mode?N:[...N.slice(0,2),'Rețea','Baterie','SOC'];colors=mode?C:[C[0],C[1],C[2],C[5],C[4]]
+ if(reset){pinned=false;rows=[];chart.innerHTML='';$('cursor').textContent='Se încarcă…';for(let k of ['autonomy','energy','ratios','keys','info','caption'])$(k).innerHTML=''}
+ try{
+ let a=await get('/history?m='+mode+'&d='+d)
+ if(seq!==request)return
+ rows=a.rows;labels=a.labels;est.clear()
+ if(!mode)bridge(rows,a.duration/rows.length)
+ if(reset){idx=0;zoom(1)}
+ if(!pinned||idx>=rows.length){idx=rows.length-1;while(idx>0&&!rows[idx])idx--;idx=Math.max(idx,0)}
+ summary(a);draw()
+ }catch(e){if(seq===request){$('cursor').textContent='Eroare date';$('info').textContent='Istoricul nu s-a actualizat. Verifică serviciul Hillhouse.'}}
+}
+const est=new Set(),panel=$('panel'),plot=$('plot')
+function bridge(data,seconds){
+ for(let j=0;j<5;j++){
+ let prev=-1
+ data.forEach((v,i)=>{
+ if(v?.[j]==null)return
+ if(prev>=0&&(i-prev)*seconds<=1800){
+ for(let k=prev+1;k<i;k++){
+ if(!data[k])data[k]=Array(5).fill(null)
+ data[k][j]=data[prev][j]+(v[j]-data[prev][j])*(k-prev)/(i-prev)
+ est.add(k+':'+j)
+ }}
+ prev=i
+ })
+ }}
+let mag=1
+function zoom(next,anchor=plot.clientWidth/2){
+ let old=mag
+ mag=Math.max(1,Math.min(16,next))
+ chart.style.width=(100*mag)+'%'
+ $('scale').textContent=+mag.toFixed(1)+'×'
+ plot.scrollLeft=(plot.scrollLeft+anchor)*mag/old-anchor
+ if(rows.length)draw()
+}
+$('plus').onclick=()=>zoom(mag*2)
+$('minus').onclick=()=>zoom(mag/2)
+$('scale').onclick=()=>zoom(1)
+$('expand').onclick=()=>{
+ let big=panel.classList.toggle('big')
+ $('expand').textContent=big?'✕ Închide':'⤢ Mărește'
+ $('period').textContent=mode===3?'Total':input.value
+ panel.scrollTop=0;zoom(1)
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('big'))$('expand').click()})
+let drag
+const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)
+plot.addEventListener('touchstart',e=>{
+ if(!panel.classList.contains('big'))return
+ let t=e.touches;drag={x:t[0].clientX,left:plot.scrollLeft,start:mag,span:t.length===2?dist(t):0}
+},{passive:true})
+plot.addEventListener('touchmove',e=>{
+ if(!drag||!panel.classList.contains('big'))return
+ e.preventDefault()
+ let t=e.touches
+ if(t.length===2&&drag.span)zoom(drag.start*dist(t)/drag.span,(t[0].clientX+t[1].clientX)/2-plot.getBoundingClientRect().left)
+ else if(t.length===1&&mag>1)plot.scrollLeft=drag.left+drag.x-t[0].clientX
+},{passive:false})
+plot.ontouchend=plot.ontouchcancel=()=>drag=null
+function draw(){
+ const active=rows.filter(Boolean)
+ if(!active.length){chart.innerHTML='';$('keys').innerHTML='';$('cursor').textContent='Fără date';return}
+ let w=chart.clientWidth,h=chart.clientHeight,L=42,R=w-(mode?13:35),B=h-25,T=15,step=(R-L)/(rows.length-(mode?0:1)),X=i=>L+(i+(mode ? .5 : 0))*step
+ const peaks=active.map(r=>mode?Math.max(r[0]+r[2]+r[5],r[1]+r[3]+r[4]):Math.max(...r.slice(0,4)))
+ let max=Math.max(1,Math.ceil(Math.max(...peaks))),min=mode?-max:Math.min(0,Math.floor(Math.min(...active.map(r=>Math.min(r[2],r[3])))))
+ let Y=v=>B-(v-min)/(max-min)*(B-T),s=''
+ let text=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="10" fill="#64788e">'+t+'</text>'
+ for(let i=0;i<=6;i++){let y=T+(B-T)*i/6,n=max-(max-min)*i/6;s+='<path d="M'+L+' '+y+'H'+R+'" stroke="#e2e8ef"/>'+text(19,y+3,mode&&max>=1000?(n/1000).toFixed(1).replace('.',','):Math.round(n*10)/10);if(!mode)s+=text(w-15,y+3,Math.round(100-i*100/6)+'%')}
+ s+='<path d="M'+L+' '+Y(0)+'H'+R+'" stroke="#a4b3c2"/>'
+ if(mode)s+=text(20,9,max>=1000?'MWh':'kWh')
+ let distance=-50
+ rows.forEach((r,i)=>{
+ if(X(i)-distance>39&&(mode||labels[i].endsWith(':00'))){s+=text(X(i),h-6,mode===3?labels[i]:mode?labels[i].slice(-2):labels[i]);distance=X(i)}
+ if(mode&&r){let top=0,bot=0;r.forEach((v,j)=>{if(off.has(j)||!Number.isFinite(v))return;let a=[0,2,5].includes(j),lo=a?top:bot-v,hi=a?top+v:bot;if(a)top=hi;else bot=lo;s+='<rect x="'+(X(i)-step*.35)+'" width="'+step*.7+'" y="'+Y(hi)+'" height="'+(Y(lo)-Y(hi))+'" fill="'+colors[j]+'"/>'})}})
+ if(!mode)names.forEach((n,j)=>{if(off.has(j))return
+ let path=rows.map((r,i)=>(!r||r[j]==null)?'':(rows[i-1]?.[j]!=null?'L':'M')+X(i).toFixed(2)+' '+(j===4?B-(B-T)*r[j]/100:Y(r[j])).toFixed(2)+' ').join('')
+ s+='<path d="'+path+'" stroke="'+colors[j]+'" stroke-width="1.7" fill="none" stroke-linejoin="round"/>'})
+ chart.innerHTML=s+'<path id="cross" stroke="#4878bc" stroke-dasharray="4 3"/>'
+ $('keys').innerHTML=names.map((n,i)=>'<button class="'+(off.has(i)?'muted':'')+'" onclick="toggle('+i+')"><i style="background:'+colors[i]+'"></i>'+n+'<b id="k'+i+'"></b></button>').join('')
+ function focusPoint(){let r=rows[idx];$('cross').setAttribute('d','M'+X(idx)+' '+T+'V'+B);$('cursor').textContent=labels[idx]
+ names.forEach((n,i)=>$('k'+i).textContent=r?.[i]!=null?(est.has(idx+':'+i)?'≈ ':'')+(mode?unit(r[i]):fmt(r[i])+(i===4?' %':' kW')):'—')}
+ chart.onpointermove=chart.onpointerdown=e=>{if(!rows.length||!$('cross'))return;pinned=true;idx=Math.max(0,Math.min(rows.length-1,Math.round((e.clientX-chart.getBoundingClientRect().left-L)/step-(mode ? .5 : 0))));focusPoint()}
+ focusPoint()
+}
+function toggle(i){if(off.has(i))off.delete(i);else off.add(i);draw()}
+const tabs=[...$('tabs').children]
+tabs.forEach((t,i)=>t.onclick=()=>{tabs.forEach(x=>x.className='');comparing=i===4;panel.classList.toggle('comparing',comparing);epoch++;request++
+ if(comparing){t.className='on';loadCompare();return}
+ mode=i;t.className='on';off.clear();render()})
+function change(s){d=s>local()?local():s<minDate?minDate:s;following=d===local();render()}
+function shift(n){let [y,m,a]=d.split('-').map(Number);change(new Date(Date.UTC(y+(mode===2?n:0),m-1+(mode===1?n:0),mode===0?a+n:1)).toISOString().slice(0,10))}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>{following=true;d=local();tabs[0].click()}
+input.onchange=()=>{if(!input.value||!/^20\d\d/.test(input.value))return;change(input.value+['','-01','-01-01'][mode])}
+window.onresize=()=>comparing?paint():draw()
+function refresh(){if(document.hidden)return;if(comparing){loadCompare();return}if(following&&d!==local())change(local());else render(false)}
+let liveTimer
+function wake(){
+ if(document.hidden)return
+ clearTimeout(liveTimer);poll();refresh()
+ requestAnimationFrame(()=>{if(!comparing&&rows.length)draw()})
+}
+document.addEventListener('visibilitychange',wake)
+window.addEventListener('pageshow',e=>{if(e.persisted)wake()})
+window.addEventListener('online',wake)
+setInterval(refresh,60000);render();poll()
+</script></html>
+

@@ -1,0 +1,10 @@
+.env
+cfg/
+secrets/
+homebridge-camera-audio.json
+hc3-doorbell.lua
+camera-setup.txt
+*.tar
+*.sha256
+*.log
+__pycache__/
