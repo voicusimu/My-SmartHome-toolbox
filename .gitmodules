@@ -1,0 +1,3 @@
+[submodule "Servers/homebridge-tapo-camera-hksv-ptz"]
+	path = Servers/homebridge-tapo-camera-hksv-ptz
+	url = https://github.com/voicusimu/homebridge-tapo-camera-hksv-ptz.git
