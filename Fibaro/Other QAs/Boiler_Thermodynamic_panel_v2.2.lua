@@ -70,11 +70,20 @@ local function variable(self,k,v)
     v=tostring(v)
     if tostring(safeVar(self,k))~=v then self:setVariable(k,v) end
 end
-local function publish(self,k,v)
-    if self.properties and self.properties[k]==v then return end
-    if self.published[k]~=v then
-        local ok,err=pcall(self.updateProperty,self,k,v)
-        if ok then self.published[k]=v else self:warning("Property "..k..": "..tostring(err)) end
+local function publish(self, k, v)
+    local current = read(self.id, k)
+
+    if current == v then
+        self.published[k] = v
+        return
+    end
+
+    local ok, err = pcall(self.updateProperty, self, k, v)
+
+    if ok then
+        self.published[k] = v
+    else
+        self:warning("Property " .. k .. ": " .. tostring(err))
     end
 end
 local function view(self,k,p,v)
